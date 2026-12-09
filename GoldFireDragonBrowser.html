@@ -2,6 +2,11 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    </script>
     <script defer src="./plugins/boot.js?v=120-pages1"></script>
     <script type="module" src="./plugins/installer.mjs?v=120-pages1"></script>
     <link rel="stylesheet" href="./palace-npc.css?v=royal-human">
