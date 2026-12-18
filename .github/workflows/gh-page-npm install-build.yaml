@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      # 누락된 wllama.wasm 파일을 node_modules에서 찾거나 정확한 CDN URL에서 다운로드
+      # npm 공식 서버에서 직접 @wllama/wllama 패키지를 받아 wllama.wasm 추출
       - name: Ensure wllama.wasm exists
         run: |
           mkdir -p vendor/wllama
@@ -40,8 +40,12 @@ jobs:
               cp "$FOUND" vendor/wllama/wllama.wasm
               echo "Copied from node_modules: $FOUND"
             else
-              curl -fL "https://jsdelivr.net" -o vendor/wllama/wllama.wasm
-              echo "Downloaded wllama.wasm from CDN"
+              mkdir -p /tmp/wllama_pkg
+              npm pack @wllama/wllama --pack-destination /tmp/wllama_pkg
+              tar -xzf /tmp/wllama_pkg/*.tgz -C /tmp/wllama_pkg
+              EXTRACTED=$(find /tmp/wllama_pkg -name "wllama.wasm" | head -n 1)
+              cp "$EXTRACTED" vendor/wllama/wllama.wasm
+              echo "Extracted from npm package: $EXTRACTED"
             fi
           fi
 
