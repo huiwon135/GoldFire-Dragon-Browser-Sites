@@ -5,11 +5,19 @@ on:
     branches:
       - site-files
 
+# 토큰 대신 워크플로우 자체 권한으로 Pages 배포 허용
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+# 중복 실행 방지
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,13 +29,23 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps # Vite 8과 플러그인 간의 버전 충돌 우회
+        run: npm install --legacy-peer-deps # Vite 8 의존성 충돌 우회
 
       - name: Build project
         run: npm run build
 
-      - name: Deploy to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist # 빌드 결과물 폴더 (CRA라면 ./build로 수정)
+          path: ./dist # 빌드 결과물 폴더 (CRA 프로젝트라면 ./build로 수정)
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
