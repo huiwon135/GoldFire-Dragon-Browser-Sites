@@ -25,6 +25,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm' # npm 패키지 캐시 적용 (두 번째 실행부터 속도 대폭 향상)
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
