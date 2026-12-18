@@ -5,13 +5,11 @@ on:
     branches:
       - site-files
 
-# 토큰 대신 워크플로우 자체 권한으로 Pages 배포 허용
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# 중복 실행 방지
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -29,7 +27,22 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps # Vite 8 의존성 충돌 우회
+        run: npm install --legacy-peer-deps
+
+      # 누락된 wllama.wasm 파일을 node_modules에서 찾거나 CDN에서 자동 다운로드
+      - name: Ensure wllama.wasm exists
+        run: |
+          mkdir -p vendor/wllama
+          if [ ! -f vendor/wllama/wllama.wasm ]; then
+            FOUND=$(find node_modules -name "wllama.wasm" | head -n 1)
+            if [ -n "$FOUND" ]; then
+              cp "$FOUND" vendor/wllama/wllama.wasm
+              echo "Copied from node_modules: $FOUND"
+            else
+              curl -sL "https://jsdelivr.net" -o vendor/wllama/wllama.wasm
+              echo "Downloaded wllama.wasm from CDN"
+            fi
+          fi
 
       - name: Build project
         run: npm run build
@@ -37,7 +50,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist # 빌드 결과물 폴더 (CRA 프로젝트라면 ./build로 수정)
+          path: ./dist
 
   deploy:
     environment:
