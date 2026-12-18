@@ -1,9 +1,27 @@
-- name: Npm build to gh-pages
-  # You may pin to the exact commit or the version.
-  # uses: diy-pwa/npm-build-2-gh-pages@67d51697f88ce733931a95566bf06c090f06dc3c
-  uses: diy-pwa/npm-build-2-gh-pages@v1.13
-  with:
-    # Set a generated GITHUB_TOKEN for pushing to the remote branch.
-    github_token: # optional
-    # Set the dist folder
-    dist_folder: # optional
+name: Build and Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - site-files # 배포를 트리거할 브랜치명
+
+permissions:
+  contents: write # gh-pages 브랜치에 쓰기 권한 부여
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Npm build to gh-pages
+        uses: diy-pwa/npm-build-2-gh-pages@v1.13
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          dist_folder: dist # 빌드 결과물이 생성되는 폴더명 (Vite/Vue 등은 dist, CRA는 build)
