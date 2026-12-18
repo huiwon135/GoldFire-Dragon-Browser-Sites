@@ -3,10 +3,10 @@ name: Build and Deploy to GitHub Pages
 on:
   push:
     branches:
-      - site-files # 배포를 트리거할 브랜치명
+      - site-files
 
 permissions:
-  contents: write # site-files 브랜치에 쓰기 권한 부여
+  contents: write
 
 jobs:
   build-and-deploy:
@@ -20,8 +20,14 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Npm build to site-files
-        uses: diy-pwa/npm-build-2-gh-pages@v1.13
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps # Vite 8과 플러그인 간의 버전 충돌 우회
+
+      - name: Build project
+        run: npm run build
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          dist_folder: dist # 빌드 결과물이 생성되는 폴더명 (Vite/Vue 등은 dist, CRA는 build)
+          publish_dir: ./dist # 빌드 결과물 폴더 (CRA라면 ./build로 수정)
