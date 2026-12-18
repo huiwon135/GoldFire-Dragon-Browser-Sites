@@ -25,12 +25,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm' # npm 패키지 캐시 적용 (두 번째 실행부터 속도 대폭 향상)
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      # 누락된 wllama.wasm 파일을 node_modules에서 찾거나 CDN에서 자동 다운로드
+      # 누락된 wllama.wasm 파일을 node_modules에서 찾거나 정확한 CDN URL에서 다운로드
       - name: Ensure wllama.wasm exists
         run: |
           mkdir -p vendor/wllama
@@ -40,7 +40,7 @@ jobs:
               cp "$FOUND" vendor/wllama/wllama.wasm
               echo "Copied from node_modules: $FOUND"
             else
-              curl -sL "https://jsdelivr.net" -o vendor/wllama/wllama.wasm
+              curl -fL "https://jsdelivr.net" -o vendor/wllama/wllama.wasm
               echo "Downloaded wllama.wasm from CDN"
             fi
           fi
